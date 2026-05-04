@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Stock Reports</h1>
+        <p>Summary indicators for Focus Trade inventory control.</p>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article>
+        <span>Total products</span>
+        <strong>{{ total_products }}</strong>
+    </article>
+    <article>
+        <span>Total units</span>
+        <strong>{{ total_units }}</strong>
+    </article>
+    <article>
+        <span>Stock value</span>
+        <strong>{{ "{:,.0f}".format(total_value) }} KZT</strong>
+    </article>
+    <article>
+        <span>Low stock</span>
+        <strong>{{ low_stock }}</strong>
+    </article>
+    <article>
+        <span>Out of stock</span>
+        <strong>{{ out_of_stock }}</strong>
+    </article>
+</section>
+
+<section class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Products</th>
+                <th>Total quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in category_rows %}
+                <tr>
+                    <td>{{ row.category }}</td>
+                    <td>{{ row.product_count }}</td>
+                    <td>{{ row.total_quantity }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="empty">No report data available.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
