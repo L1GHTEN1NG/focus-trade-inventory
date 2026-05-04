@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Products</h1>
+        <p>Household electrical appliances in storage and sales stock.</p>
+    </div>
+    <a class="button" href="{{ url_for('add_product') }}">Add product</a>
+</section>
+
+<form method="get" class="filters">
+    <input type="search" name="search" placeholder="Search by ID, product, or supplier" value="{{ search }}">
+    <select name="category">
+        <option value="">All categories</option>
+        {% for category in categories %}
+            <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>
+        {% endfor %}
+    </select>
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for option in ["In stock", "Low stock", "Out of stock"] %}
+            <option value="{{ option }}" {% if selected_status == option %}selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+</form>
+
+<section class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Supplier</th>
+                <th>Date added</th>
+                <th>
+                    <div class="actions-heading">
+                        <span>Actions</span>
+                        <form method="post" action="{{ url_for('undo_delete') }}">
+                            <button class="undo-button" type="submit" {% if not session.get('last_deleted_product') %}disabled{% endif %}>CTRL+Z</button>
+                        </form>
+                    </div>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+                {% set status = stock_status(product.quantity) %}
+                <tr>
+                    <td>{{ product.id }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category }}</td>
+                    <td>{{ "{:,.0f}".format(product.price) }} KZT</td>
+                    <td>{{ product.quantity }}</td>
+                    <td><span class="status {{ status|lower|replace(' ', '-') }}">{{ status }}</span></td>
+                    <td>{{ product.supplier }}</td>
+                    <td>{{ product.date_added }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('edit_product', product_id=product.id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('delete_product', product_id=product.id) }}">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="9" class="empty">No products found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
